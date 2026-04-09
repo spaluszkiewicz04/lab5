@@ -3,6 +3,8 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Text.Json;
 
 namespace lab3
 {
@@ -130,5 +132,64 @@ namespace lab3
         {
 
         }
+        private List<Osoba> GetOsobyList()
+        {
+            var list = new List<Osoba>();
+            foreach (DataRow row in dataTable.Rows)
+            {
+                list.Add(new Osoba(
+                    Convert.ToInt32(row["ID"]),
+                    row["Imię"].ToString(),
+                    row["Nazwisko"].ToString(),
+                    Convert.ToInt32(row["Wiek"]),
+                    row["Stanowisko"].ToString()
+                ));
+            }
+            return list;
+        }
+
+        private void LoadOsobyListToDataTable(List<Osoba> list)
+        {
+            dataTable.Clear();
+            foreach (var osoba in list)
+            {
+                dataTable.Rows.Add(osoba.ID, osoba.Imie, osoba.Nazwisko, osoba.Wiek, osoba.Stanowisko);
+            }
+        }
+
+        private void BtnZapiszJSON_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialogJSON = new SaveFileDialog();
+            saveFileDialogJSON.Filter = "Pliki JSON (*.json)|*.json";
+            saveFileDialogJSON.Title = "Zapisz JSON";
+
+            if (saveFileDialogJSON.ShowDialog() == DialogResult.OK && saveFileDialogJSON.FileName != "")
+            {
+                var list = GetOsobyList();
+
+                var options = new JsonSerializerOptions { WriteIndented = true };
+                string jsonString = JsonSerializer.Serialize(list, options);
+
+                File.WriteAllText(saveFileDialogJSON.FileName, jsonString);
+                MessageBox.Show("Obiekty zostały zserializowane do pliku JSON.", "Sukces");
+            }
+        }
+
+        private void BtnOdczytajJSON_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialogJSON = new OpenFileDialog();
+            openFileDialogJSON.Filter = "Pliki JSON (*.json)|*.json";
+            openFileDialogJSON.Title = "Wczytaj JSON";
+
+            if (openFileDialogJSON.ShowDialog() == DialogResult.OK && openFileDialogJSON.FileName != "")
+            {
+                string jsonString = File.ReadAllText(openFileDialogJSON.FileName);
+                var list = JsonSerializer.Deserialize<List<Osoba>>(jsonString);
+
+                LoadOsobyListToDataTable(list);
+                MessageBox.Show("Obiekty zostały odczytane z pliku JSON.", "Sukces");
+            }
+        }
+
     }
 }

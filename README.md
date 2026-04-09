@@ -1,7 +1,13 @@
 Programowanie Wizualne
 
-Laboratorium 3 - Pracownicy
+Laboratorium 5 - Serializacja
 
-1. Arkusz -> Pracownicy.cs
+1. master - Laboratorium 3
 
-2. Dodawanie pracownika -> Dodaj.cs
+	- Arkusz -> Pracownicy.cs
+
+	- Dodawanie pracownika -> Dodaj.cs
+
+2. XML
+
+3. JSON

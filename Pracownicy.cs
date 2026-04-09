@@ -3,6 +3,8 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Xml.Serialization;
 
 namespace lab3
 {
@@ -69,6 +71,43 @@ namespace lab3
             }
         }
 
+        private void BtnZapiszXML_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog saveFileDialogXML = new SaveFileDialog();
+            saveFileDialogXML.Filter = "Pliki XML (*.xml)|*.xml";
+            saveFileDialogXML.Title = "Zapisz XML";
+
+            if (saveFileDialogXML.ShowDialog() == DialogResult.OK && saveFileDialogXML.FileName != "")
+            {
+                var list = GetOsobyList();
+                XmlSerializer serializer = new XmlSerializer(typeof(List<Osoba>));
+
+                using (TextWriter writer = new StreamWriter(saveFileDialogXML.FileName))
+                {
+                    serializer.Serialize(writer, list);
+                }
+                MessageBox.Show("Obiekty zostały zserializowane do pliku XML.", "Sukces");
+            }
+        }
+
+        private void BtnOdczytajXML_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialogXML = new OpenFileDialog();
+            openFileDialogXML.Filter = "Pliki XML (*.xml)|*.xml";
+            openFileDialogXML.Title = "Wczytaj XML";
+
+            if (openFileDialogXML.ShowDialog() == DialogResult.OK && openFileDialogXML.FileName != "")
+            {
+                XmlSerializer serializer = new XmlSerializer(typeof(List<Osoba>));
+                using (TextReader reader = new StreamReader(openFileDialogXML.FileName))
+                {
+                    var list = (List<Osoba>)serializer.Deserialize(reader);
+                    LoadOsobyListToDataTable(list);
+                }
+                MessageBox.Show("Obiekty zostały odczytane z pliku XML.", "Sukces");
+            }
+        }
+
         private void ExportToCSV(DataGridView dataGridView, string filePath)
         {
             string[] headers = dataGridView.Columns.Cast<DataGridViewColumn>().Select(c => c.HeaderText).ToArray();
@@ -130,5 +169,31 @@ namespace lab3
         {
 
         }
+
+        private List<Osoba> GetOsobyList()
+        {
+            var list = new List<Osoba>();
+            foreach (DataRow row in dataTable.Rows)
+            {
+                list.Add(new Osoba(
+                    Convert.ToInt32(row["ID"]),
+                    row["Imię"].ToString(),
+                    row["Nazwisko"].ToString(),
+                    Convert.ToInt32(row["Wiek"]),
+                    row["Stanowisko"].ToString()
+                ));
+            }
+            return list;
+        }
+
+        private void LoadOsobyListToDataTable(List<Osoba> list)
+        {
+            dataTable.Clear();
+            foreach (var osoba in list)
+            {
+                dataTable.Rows.Add(osoba.ID, osoba.Imie, osoba.Nazwisko, osoba.Wiek, osoba.Stanowisko);
+            }
+        }
+
     }
 }
